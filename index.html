@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Maya: Elektrokimia - Sel Volta</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            color: #333; 
+            padding: 20px; 
+            margin: 0;
+        }
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+        }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+        
+        .controls { 
+            display: flex; 
+            justify-content: space-around; 
+            background: #ecf0f1; 
+            padding: 20px; 
+            border-radius: 8px; 
+            margin-bottom: 50px;
+        }
+        .control-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-weight: bold; color: #34495e; }
+        select { 
+            padding: 10px; 
+            font-size: 16px; 
+            border-radius: 5px; 
+            border: 1px solid #bdc3c7; 
+            cursor: pointer;
+        }
+
+        /* Lab Setup Visuals */
+        .lab-setup { 
+            display: flex; 
+            justify-content: center; 
+            align-items: flex-end; 
+            position: relative; 
+            height: 250px; 
+        }
+        .beaker { 
+            width: 140px; 
+            height: 160px; 
+            border: 3px solid rgba(149, 165, 166, 0.6); 
+            border-top: none; 
+            border-radius: 0 0 15px 15px; 
+            position: relative; 
+            margin: 0 50px; 
+            background: rgba(52, 152, 219, 0.15); 
+        }
+        .beaker::after {
+            content: "Larutan 1 M";
+            position: absolute;
+            bottom: -25px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        .electrode { 
+            width: 45px; 
+            height: 180px; 
+            position: absolute; 
+            bottom: 10px; 
+            left: 50%;
+            transform: translateX(-50%); 
+            border-radius: 4px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        .anode-color { background: linear-gradient(145deg, #95a5a6, #7f8c8d); }
+        .cathode-color { background: linear-gradient(145deg, #e67e22, #d35400); }
+        
+        .voltmeter { 
+            position: absolute; 
+            top: 0; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            background: #2c3e50; 
+            color: #2ecc71; 
+            padding: 15px 30px; 
+            border-radius: 8px; 
+            font-family: 'Courier New', Courier, monospace; 
+            font-size: 28px; 
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3); 
+            border: 3px solid #34495e; 
+            z-index: 2;
+        }
+        .wire { 
+            position: absolute; 
+            top: 75px; 
+            height: 4px; 
+            background: #2c3e50; 
+            width: 320px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            z-index: 0; 
+        }
+        .salt-bridge { 
+            position: absolute; 
+            top: 100px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 200px; 
+            height: 90px; 
+            border: 18px solid #f1c40f; 
+            border-bottom: none; 
+            border-radius: 30px 30px 0 0; 
+            z-index: 1; 
+            opacity: 0.8;
+        }
+
+        /* Results & Status */
+        .status-container { margin-top: 50px; text-align: center; }
+        .status-text { font-size: 20px; font-weight: bold; margin-bottom: 15px; }
+        .reaction-notation { 
+            font-family: 'Courier New', Courier, monospace; 
+            font-size: 18px; 
+            background: #fdfefe; 
+            padding: 20px; 
+            border: 1px dashed #bdc3c7;
+            border-radius: 8px; 
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Lab Maya: Simulasi Sel Volta</h1>
+    
+    <!-- Bagian Pemilihan Logam -->
+    <div class="controls">
+        <div class="control-group">
+            <label for="anode">Elektroda Kiri (Anoda / Oksidasi): </label>
+            <select id="anode" onchange="hitungPotensial()">
+                <option value="Mg">Magnesium (Mg)</option>
+                <option value="Zn" selected>Seng (Zn)</option>
+                <option value="Fe">Besi (Fe)</option>
+                <option value="Cu">Tembaga (Cu)</option>
+                <option value="Ag">Perak (Ag)</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label for="cathode">Elektroda Kanan (Katoda / Reduksi): </label>
+            <select id="cathode" onchange="hitungPotensial()">
+                <option value="Mg">Magnesium (Mg)</option>
+                <option value="Zn">Seng (Zn)</option>
+                <option value="Fe">Besi (Fe)</option>
+                <option value="Cu" selected>Tembaga (Cu)</option>
+                <option value="Ag">Perak (Ag)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Bagian Visualisasi Lab -->
+    <div class="lab-setup">
+        <div class="voltmeter" id="voltmeter">0.00 V</div>
+        <div class="wire"></div>
+        <div class="salt-bridge"></div>
+        
+        <div class="beaker">
+            <div class="electrode anode-color" id="label-anode">Zn</div>
+        </div>
+        <div class="beaker">
+            <div class="electrode cathode-color" id="label-cathode">Cu</div>
+        </div>
+    </div>
+
+    <!-- Bagian Hasil Analisis -->
+    <div class="status-container">
+        <div class="status-text" id="status-text">Reaksi Spontan (Elektron mengalir)</div>
+        <div class="reaction-notation">
+            <strong>Notasi Sel: </strong> <br><br>
+            <span id="reaction-formula">Zn(s) | Zn<sup>2+</sup>(aq) || Cu<sup>2+</sup>(aq) | Cu(s)</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Database Potensial Reduksi Standar (E° dalam Volt)
+    // Semakin positif, logam semakin mudah tereduksi (bertindak sebagai Katoda).
+    const dataPotensialStandar = {
+        Mg: -2.37,
+        Zn: -0.76,
+        Fe: -0.44,
+        Cu: 0.34,
+        Ag: 0.80
+    };
+
+    function hitungPotensial() {
+        // 1. Ambil nilai logam dari dropdown
+        const anoda = document.getElementById('anode').value;
+        const katoda = document.getElementById('cathode').value;
+        
+        // 2. Ambil nilai E° masing-masing logam
+        const e0Anoda = dataPotensialStandar[anoda];
+        const e0Katoda = dataPotensialStandar[katoda];
+        
+        // 3. Hitung Potensial Sel (E° sel = E° katoda - E° anoda)
+        const potensialSel = e0Katoda - e0Anoda;
+        
+        // 4. Update tampilan Voltmeter
+        const elemenVoltmeter = document.getElementById('voltmeter');
+        const tanda = potensialSel > 0 ? "+" : "";
+        elemenVoltmeter.innerText = tanda + potensialSel.toFixed(2) + " V";
+        
+        // 5. Update Status Reaksi dan Warna
+        const elemenStatus = document.getElementById('status-text');
+        
+        if (potensialSel > 0) {
+            elemenStatus.innerText = "Reaksi Spontan (Elektron mengalir dari Anoda ke Katoda)";
+            elemenStatus.style.color = "#27ae60"; // Hijau
+            elemenVoltmeter.style.color = "#2ecc71";
+        } else if (potensialSel < 0) {
+            elemenStatus.innerText = "Reaksi Tidak Spontan (Tidak ada aliran elektron)";
+            elemenStatus.style.color = "#c0392b"; // Merah
+            elemenVoltmeter.style.color = "#e74c3c";
+        } else {
+            elemenStatus.innerText = "Sistem dalam Kesetimbangan (Elektroda sejenis)";
+            elemenStatus.style.color = "#d35400"; // Oranye
+            elemenVoltmeter.style.color = "#f39c12";
+        }
+        
+        // 6. Update Label pada gambar elektroda
+        document.getElementById('label-anode').innerText = anoda;
+        document.getElementById('label-cathode').innerText = katoda;
+
+        // 7. Update Notasi Sel (Format: Anoda | Ion Anoda || Ion Katoda | Katoda)
+        document.getElementById('reaction-formula').innerHTML = 
+            `${anoda}(s) | ${anoda}<sup>2+</sup>(aq) || ${katoda}<sup>2+</sup>(aq) | ${katoda}(s)`;
+    }
+
+    // Jalankan fungsi satu kali saat halaman pertama kali dibuka
+    window.onload = hitungPotensial;
+</script>
+
+</body>
+</html>
